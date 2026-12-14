@@ -5,6 +5,10 @@
 
 **¿Elegirías 6 pasos o 8?** Proyecta el plano de un almacén y pide una decisión antes de revelar los costes. Después cambia el precio de cruzar el pasillo, bloquea una casilla y repite la búsqueda. El grupo tendrá que defender qué significa «mejor».
 
+**[Abrir el laboratorio en el navegador](https://alexmontejodeluna.github.io/fp-ia-rutas-5071/)**
+
+Para empezar, pulsa **Comparar las tres**. ¿Por qué cuesta menos dar dos pasos más? Cierra un pasillo y haz una nueva predicción antes de repetir la comparación.
+
 **[Descargar el laboratorio autónomo](https://github.com/alexmontejodeluna/fp-ia-rutas-5071/raw/refs/heads/main/aula.html)** · [Ficha del alumnado](ACTIVIDADES.md) · [Guía, soluciones y rúbrica](DOCENCIA.md) · [Datos del experimento](resultados.json)
 
 Guarda `aula.html` y ábrelo en el navegador. Funciona sin cuenta, conexión ni instalación. Selecciona «Anchura», pulsa «Ver recorrido» y luego «Comparar las tres». Para recorrer la búsqueda de A* posición a posición usa «Un paso» o el deslizador. La traza textual permite hacer la práctica sin distinguir colores.
