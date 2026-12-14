@@ -5,7 +5,9 @@
 
 **¿Elegirías 6 pasos o 8?** Proyecta el plano de un almacén y pide una decisión antes de revelar los costes. Después cambia el precio de cruzar el pasillo, bloquea una casilla y repite la búsqueda. El grupo tendrá que defender qué significa «mejor».
 
-**[Abrir el laboratorio en el navegador](https://alexmontejodeluna.github.io/fp-ia-rutas-5071/)**
+**[Abrir el laboratorio en el navegador](https://alexmontejodeluna.github.io/fp-ia-rutas-5071/)** · **[Ficha imprimible y solución (PDF)](FICHA-RUTAS.pdf)**
+
+Para trabajar en papel, reparte la primera página con los planos y reserva la segunda para explicar las rutas.
 
 Para empezar, pulsa **Comparar las tres**. ¿Por qué cuesta menos dar dos pasos más? Cierra un pasillo y haz una nueva predicción antes de repetir la comparación.
 
