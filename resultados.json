@@ -1,0 +1,183 @@
+{
+  "resumen": {
+    "total": 2187,
+    "sinRuta": 361,
+    "alcanzables": 1826,
+    "bfsMasCaro": 75,
+    "astarOptimo": 1826,
+    "ucsOptimo": 1826,
+    "astarExtraeMenos": 958,
+    "astarExtraeIgual": 868,
+    "astarExtraeMas": 0
+  },
+  "casos": {
+    "cruzar": {
+      "bfs": {
+        "pasos": 6,
+        "coste": 30,
+        "ruta": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "extracciones": 21
+      },
+      "ucs": {
+        "pasos": 8,
+        "coste": 8,
+        "ruta": [
+          14,
+          15,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          20
+        ],
+        "extracciones": 24
+      },
+      "astar": {
+        "pasos": 8,
+        "coste": 8,
+        "ruta": [
+          14,
+          15,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          20
+        ],
+        "extracciones": 13
+      }
+    },
+    "uniforme": {
+      "bfs": {
+        "pasos": 6,
+        "coste": 6,
+        "ruta": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "extracciones": 21
+      },
+      "ucs": {
+        "pasos": 6,
+        "coste": 6,
+        "ruta": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "extracciones": 21
+      },
+      "astar": {
+        "pasos": 6,
+        "coste": 6,
+        "ruta": [
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20
+        ],
+        "extracciones": 7
+      }
+    },
+    "cerrado": {
+      "bfs": {
+        "pasos": null,
+        "coste": null,
+        "ruta": [],
+        "extracciones": 10
+      },
+      "ucs": {
+        "pasos": null,
+        "coste": null,
+        "ruta": [],
+        "extracciones": 10
+      },
+      "astar": {
+        "pasos": null,
+        "coste": null,
+        "ruta": [],
+        "extracciones": 10
+      }
+    },
+    "giro": {
+      "bfs": {
+        "pasos": 10,
+        "coste": 10,
+        "ruta": [
+          28,
+          29,
+          30,
+          23,
+          24,
+          25,
+          18,
+          11,
+          12,
+          5,
+          6
+        ],
+        "extracciones": 28
+      },
+      "ucs": {
+        "pasos": 10,
+        "coste": 10,
+        "ruta": [
+          28,
+          29,
+          30,
+          23,
+          24,
+          25,
+          18,
+          11,
+          12,
+          5,
+          6
+        ],
+        "extracciones": 27
+      },
+      "astar": {
+        "pasos": 10,
+        "coste": 10,
+        "ruta": [
+          28,
+          29,
+          30,
+          23,
+          24,
+          25,
+          18,
+          11,
+          12,
+          5,
+          6
+        ],
+        "extracciones": 23
+      }
+    }
+  }
+}

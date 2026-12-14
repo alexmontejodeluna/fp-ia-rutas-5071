@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El coste de un atajo · Laboratorio de búsqueda</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#102c38;font:17px/1.5 system-ui,sans-serif}
+main,header,footer{max-width:1070px;margin:auto;padding:20px 4%}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #bec7c3;font-size:.87rem;font-weight:650}footer{margin-top:24px;border-top:1px solid #bec7c3;font-size:.86rem}
+h1,h2,p{margin:0 0 .65em}h1{font:normal clamp(2.2rem,5vw,4.2rem)/1.07 Georgia,serif;letter-spacing:-.04em;max-width:890px}
+h2{font-size:1.13rem}button,select,input{font:inherit;accent-color:#036c62}
+button,select{cursor:pointer;background:white;border:1px solid #97a8a6;border-radius:6px;padding:.48rem .7rem;color:inherit}
+button.active,button:hover,button[aria-pressed=true]{color:white;background:#06665d}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #db6428;outline-offset:3px}small,.sub{color:#48636a;font-size:.9rem}
+.eyebrow{font:bold .82rem/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.1em;color:#016358}
+.cols{display:grid;grid-template-columns:1.38fr 1fr;gap:24px;margin-top:24px}
+.box{padding:clamp(14px,2.4vw,25px);background:white;border:1px solid #cdd7d3;border-radius:12px}
+.dark{color:white;background:#102e3b;border-color:#102e3b}.dark .sub,.dark small,.dark .eyebrow{color:#abe6dc}
+strong,b{font-weight:730}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.94rem}
+th,td{text-align:left;padding:.6em .2em;border-bottom:1px solid #cdd7d3}th{font-size:.84rem}
+details{margin-top:18px}summary{cursor:pointer;font-weight:bold;margin-bottom:12px}
+@media(max-width:730px){.cols{grid-template-columns:1fr}header,footer{gap:4px}body{font-size:16px}}
+@media print{body{background:white}.box,details{break-inside:avoid}.dark,.dark p,.dark small{color:#102e3b!important;background:white}button{color:black!important;background:white!important}}
+
+#plano{display:grid;gap:4px;position:relative;margin:20px 0}.celda{font-weight:bold;font-variant-numeric:tabular-nums;aspect-ratio:1/1;display:grid;place-items:center;padding:0;background:#f0f3f1;border-radius:5px;border:1px solid #d5dedb;color:#455960}
+.celda.vista{background:#dce7f1;border-color:#92acbe}.celda.cara{background:#ffe0bf;color:#77390b}
+.celda.muro{background:repeating-linear-gradient(45deg,#344d56,#344d56 4px,#28404c 4px,#28404c 8px);color:white}
+.celda.ruta{background:#00675e;color:white;border:2px solid #004a44}.celda.actual{outline:3px solid #d56023;outline-offset:-4px}
+.celda:hover{background:#164f60;color:white}#avance{width:100%;margin:12px 0}.metodos{display:flex;flex-wrap:wrap;gap:6px}
+#nota{margin-top:16px;border-left:4px solid #e59651;padding-left:14px}
+#paso{font:600 .94rem/1.5 monospace}tr.el{background:#dcf4ea}#datos{min-height:110px}
+</style>
+<header><span>FP &nbsp; / &nbsp; MODELOS DE IA &nbsp; · &nbsp; 5071</span><span>Laboratorio de búsqueda</span></header>
+<main><p class="eyebrow">Logística · Caso sintético</p>
+<h1>¿Cuánto cuesta un atajo?</h1>
+<p>Ve de S a G. Cada movimiento ortogonal cuesta lo que marca la casilla de llegada. Entrar en G cuesta 1. ¿Qué camino elegirías antes de ver la solución?</p>
+<div class="row"><label>Escenario <select id="caso"><option value="cruzar">Pasillo lento</option><option value="uniforme">Coste uniforme</option><option value="cerrado">Cierre total</option><option value="giro">Cambio de origen</option></select></label><button id="restaurar">Restaurar plano</button></div>
+<div class="cols"><section class="box"><div id="grupo" class="metodos"><button data-met="bfs">Anchura</button><button data-met="ucs">Coste uniforme</button><button data-met="astar">A*</button></div>
+<div id="plano" aria-label="Mapa editable por filas"></div>
+<p class="sub">Cambia una casilla con un clic o con Intro. Ciclo de edición 1 → 9 → muro (#) → 1. Los extremos están fijos.</p>
+<div class="row"><button id="sig">Un paso</button><button id="fin" class="active">Ver recorrido</button></div>
+<input id="avance" type="range" min="0" value="0" aria-label="Extracciones válidas">
+<div id="paso" aria-live="polite"></div></section>
+<section><div class="box dark"><p class="eyebrow" id="titulo"></p><div id="datos" aria-live="polite"></div>
+<small>Azul indica exploración, naranja indica un coste alto o el turno actual y verde marca el recorrido final. El texto bajo el mapa da la posición actual.</small></div>
+<div class="box" style="margin-top:14px"><h2>¿Qué optimiza cada búsqueda?</h2><p id="explica"></p>
+<button id="comparar">Comparar las tres</button>
+<div id="tabla" hidden><table><thead><tr><th>Método</th><th>Pasos</th><th>Coste</th><th>Extraídas</th></tr></thead><tbody id="filas"></tbody></table>
+<p class="sub">Extracciones válidas, incluida la meta si se alcanza. El guion indica que no hay ruta.</p></div>
+<p id="nota">Predice qué cambia si bloqueas el pasillo de arriba. Después modifica el mapa y vuelve a comparar.</p></div></section></div>
+<details><summary>Cómo leer la traza sin usar los colores</summary>
+<p>Las coordenadas se cuentan desde 1. Se muestra g, la distancia recorrida en pasos para anchura o en coste para los demás, h, la estimación pendiente, y su suma f. Cada fila de la traza corresponde a una extracción válida.</p><ol id="lista"></ol></details>
+</main><footer><span>Alejandro Montejo de Luna</span><span>MIT · Sin red ni registro de actividad</span></footer>
+<script>
+// Alejandro Montejo de Luna · MIT
+const planos = {
+  cruzar: ['..#.#..', '.......', 'S.999.G', '..###..', '.......'],
+  uniforme: ['..#.#..', '.......', 'S.....G', '..###..', '.......'],
+  cerrado: ['..#.#..', '..#....', 'S.#...G', '..###..', '..#....'],
+  giro: ['...81.G', '.#....#', '.##..#.', '.3.....', 'S..##..']
+};
+
+function leer(filas) {
+  if (!Array.isArray(filas) || !filas.length || typeof filas[0] !== 'string' ||
+      !filas.every(f => typeof f === 'string' && f.length === filas[0].length && /^[SG.#1-9]+$/.test(f)))
+    throw Error('Se necesita un rectángulo con S, G, puntos, # o costes de 1 a 9.');
+  const plano = filas.join('');
+  for (const marca of 'SG')
+    if (plano.split(marca).length !== 2) throw Error('Usa un único origen S y una única meta G.');
+  const ancho = filas[0].length, fin = plano.indexOf('G');
+  function vecinos(i) {
+    const x = i % ancho;
+    return [x < ancho - 1 ? i+1 : -1, i-ancho, i+ancho, x ? i-1 : -1]
+      .filter(j => j >= 0 && j < plano.length && plano[j] !== '#');
+  }
+  const coste = i => plano[i] === '#' ? Infinity : Number(plano[i]) || 1;
+  const h = i => Math.abs(i%ancho - fin%ancho) + Math.abs(Math.floor(i/ancho) - Math.floor(fin/ancho));
+  return {plano, ancho, inicio: plano.indexOf('S'), fin, vecinos, coste, h};
+}
+
+// Los empates se resuelven por orden de inserción (derecha, arriba, abajo, izquierda).
+function buscar(filas, metodo = 'astar', estimar) {
+  if (!['bfs','ucs','astar'].includes(metodo)) throw Error('Método no reconocido.');
+  const m = leer(filas), heuristica = estimar || m.h;
+  const mejor = new Map([[m.inicio,0]]);
+  const cola = [], traza = [];
+  function insertar(i,g,ruta) {
+    const h = metodo === 'astar' ? heuristica(i,m) : 0;
+    if (!Number.isFinite(h) || h < 0) throw Error('Estimación inválida.');
+    cola.push({i,g,h,f:g+h,ruta});
+  }
+  insertar(m.inicio,0,[m.inicio]);
+  while (cola.length) {
+    cola.sort((a,b) => a.f-b.f);
+    const {i,g,h,f,ruta} = cola.shift();
+    if (mejor.get(i) !== g) continue;
+    traza.push({i,g,h,f});
+    if (i === m.fin) return {ruta, pasos:ruta.length-1,
+      coste:ruta.slice(1).reduce((a,j)=>a+m.coste(j),0), traza};
+    for (const j of m.vecinos(i)) {
+      const nuevo = g + (metodo === 'bfs' ? 1 : m.coste(j));
+      if (nuevo < (mejor.get(j) ?? Infinity)) {
+        mejor.set(j,nuevo);
+        insertar(j,nuevo,[...ruta,j]);
+      }
+    }
+  }
+  return {ruta:[], pasos:null, coste:null, traza};
+}
+
+function* universo() {
+  // Centro izquierda y centro derecha fijos. El resto varía en base 3.
+  for (let k=0; k<3**7; k++) {
+    let v=k;
+    const c=()=>{const t='.#4'[v%3]; v=Math.floor(v/3); return t};
+    yield [c()+c()+c(), 'S'+c()+'G', c()+c()+c()];
+  }
+}
+
+// Oráculo independiente para los mapas pequeños. Relajación por coordenadas.
+function referencia(filas) {
+  const w=filas[0].length, s=filas.join('');
+  const d=Array(s.length).fill(Infinity);
+  d[s.indexOf('S')]=0;
+  for(let paso=1;paso<s.length;paso++) {
+    let cambio=false;
+    for(let i=0;i<s.length;i++) for(let j=0;j<s.length;j++) {
+      if(s[j]==='#' || Math.abs(i%w-j%w)+Math.abs((i/w|0)-(j/w|0))!==1) continue;
+      const candidato=d[i]+(/[1-9]/.test(s[j]) ? parseInt(s[j],10) : 1);
+      if(candidato<d[j]) { d[j]=candidato; cambio=true; }
+    }
+    if(!cambio) break;
+  }
+  return Number.isFinite(d[s.indexOf('G')]) ? d[s.indexOf('G')] : null;
+}
+
+function informe() {
+  const resumen={total:0,sinRuta:0,alcanzables:0,bfsMasCaro:0,astarOptimo:0,ucsOptimo:0,
+    astarExtraeMenos:0,astarExtraeIgual:0,astarExtraeMas:0};
+  for (const p of universo()) {
+    const opt=referencia(p), b=buscar(p,'bfs'), u=buscar(p,'ucs'), a=buscar(p);
+    resumen.total++;
+    if (opt===null) {
+      if ([a,b,u].some(r=>r.coste!==null)) throw Error('Ruta imposible');
+      resumen.sinRuta++;
+      continue;
+    }
+    resumen.alcanzables++;
+    resumen.bfsMasCaro+=Number(b.coste>opt);
+    resumen.astarOptimo+=Number(a.coste===opt);
+    resumen.ucsOptimo+=Number(u.coste===opt);
+    const delta=a.traza.length-u.traza.length;
+    resumen[delta<0?'astarExtraeMenos':delta>0?'astarExtraeMas':'astarExtraeIgual']++;
+  }
+  const casos={};
+  for(const [id,p] of Object.entries(planos)) {
+    casos[id]={};
+    for(const metodo of ['bfs','ucs','astar']) {
+      const {pasos,coste,ruta,traza}=buscar(p,metodo);
+      casos[id][metodo]={pasos,coste,ruta,extracciones:traza.length};
+    }
+  }
+  return {resumen,casos};
+}
+
+const el=id=>document.getElementById(id);
+const nombres={bfs:'Anchura',ucs:'Coste uniforme',astar:'A*'};
+const explica={bfs:'Minimiza movimientos. La cola trata un paso de coste 9 igual que uno de coste 1.',ucs:'Primero explora la posición de menor coste acumulado g. No estima el tramo que falta.',astar:'Prioriza g + h. La distancia Manhattan h cuenta los pasos pendientes si se pudieran ignorar todos los muros.'};
+let mapa,metodo='bfs',res,nivel=0;
+function coords(i){return (Math.floor(i/mapa[0].length)+1)+','+(i%mapa[0].length+1)}
+function mostrar(){
+  el('avance').value=nivel;
+  const turno=res.traza[nivel-1], final=nivel===res.traza.length;
+  const vistos=new Set(res.traza.slice(0,nivel).map(t=>t.i));
+  [...el('plano').children].forEach((bot,i)=>{
+    const c=mapa.join('')[i], rotulo=c==='.'?'1':c;
+    bot.textContent=rotulo;
+    bot.className='celda'+(vistos.has(i)?' vista':'')+(c==='#'?' muro':Number(c)>1?' cara':'')+(final&&res.ruta.includes(i)?' ruta':'')+(turno?.i===i?' actual':'');
+    bot.setAttribute('aria-label','Fila y columna '+coords(i)+' · '+(c==='#'?'muro':rotulo)+(vistos.has(i)?' · visitada':'')+(final&&res.ruta.includes(i)?' · ruta':''));
+  });
+  el('sig').disabled=final;
+  el('paso').textContent=turno?'Turno '+nivel+' · ('+coords(turno.i)+') · g='+turno.g+' h='+turno.h+' f='+turno.f:'Antes de empezar';
+  el('titulo').textContent=nombres[metodo];
+  el('datos').textContent=final?(res.coste===null?'Sin ruta. Detén la asignación y pide un plano actualizado.':res.pasos+' pasos · coste '+res.coste+' · '+nivel+' extracciones. Recorrido por fila y columna '+res.ruta.map(i=>'('+coords(i)+')').join(' → ')):(nivel?'¿Cuál será la siguiente extracción? Comprueba tu hipótesis avanzando un paso.':'Primero dibuja tu ruta. Calcula por separado los movimientos y la suma de costes.');
+  el('lista').replaceChildren(...res.traza.slice(0,nivel).map(t=>{const li=document.createElement('li');li.textContent='('+coords(t.i)+') · g='+t.g+' h='+t.h+' f='+t.f;return li}));
+}
+function preparar(){
+  res=buscar(mapa,metodo); nivel=0;el('avance').max=res.traza.length;
+  for(const b of document.querySelectorAll('[data-met]')) b.setAttribute('aria-pressed',String(b.dataset.met===metodo));
+  el('explica').textContent=explica[metodo]; el('tabla').hidden=true;mostrar();
+}
+function iniciar(){
+  mapa=[...planos[el('caso').value]];const w=mapa[0].length;
+  el('plano').style.gridTemplateColumns='repeat('+w+',1fr)';
+  el('plano').replaceChildren(...[...mapa.join('')].map((c,i)=>{
+    const b=document.createElement('button'); const fijo='SG'.includes(c);
+    b.setAttribute('aria-disabled',String(fijo));
+    b.onclick=()=>{if(fijo)return;const y=Math.floor(i/w),x=i%w, f=mapa[y], a=f[x];mapa[y]=f.slice(0,x)+(a==='.'||a==='1'?'9':a==='#'?'.':'#')+f.slice(x+1);preparar()};
+    return b;
+  }));preparar();
+}
+el('caso').onchange=iniciar;el('restaurar').onclick=iniciar;
+for(const b of document.querySelectorAll('[data-met]')) b.onclick=()=>{metodo=b.dataset.met;preparar()};
+el('sig').onclick=()=>{if(nivel<res.traza.length)nivel++;mostrar()};
+el('fin').onclick=()=>{nivel=res.traza.length;mostrar()};
+el('avance').oninput=e=>{nivel=Number(e.target.value);mostrar()};
+el('comparar').onclick=()=>{
+  el('tabla').hidden=false;
+  el('filas').replaceChildren(...Object.keys(nombres).map(k=>{
+    const f=document.createElement('tr'),r=buscar(mapa,k);
+    if(k===metodo)f.className='el';
+    for (const x of [nombres[k],r.pasos,r.coste,r.traza.length]) {const c=document.createElement('td');c.textContent=x??'—';f.append(c)}
+    return f;
+  }));
+};
+iniciar();
+</script></html>
